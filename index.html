@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Velrybí superstar</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: white;
+      background: linear-gradient(145deg, #180d35, #32105c, #101b48);
+      min-height: 100vh;
+    }
+    header {
+      text-align: center;
+      padding: 48px 18px 35px;
+    }
+    header h1 {
+      font-size: clamp(35px, 8vw,  sixty);
+      font-size: clamp(35px, 8vw, 60px);
+      margin: 0 0 12px;
+      color: #ff8be9;
+      text-shadow: 0 0 22px #bd55ff;
+    }
+    header p { color: #e5d7ff; font-size: 17px; }
+    .intro {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 0 18px 25px;
+      text-align: center;
+    }
+    .notice {
+      display: inline-block;
+      background: #ffffff18;
+      border: 1px solid #d88aff;
+      border-radius: 30px;
+      padding: 12px 20px;
+      color: #ffd5f7;
+    }
+    .candidates {
+      max-width: 1050px;
+      margin: auto;
+      padding: 10px 18px 50px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: #ffffff12;
+      border: 1px solid #bd8aff66;
+      border-radius: 22px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 8px 25px #09051b66;
+    }
+    .whale {
+      height: 145px;
+      display: grid;
+      place-items: center;
+      font-size: 85px;
+      background: linear-gradient(140deg, #edb1ff33, #76caff33);
+      border-radius: 17px;
+      margin-bottom: 16px;
+    }
+    .card h2 { color: #ffb1ed; margin: 8px 0; }
+    .card p { color: #e7dcf8; line-height: 1.5; min-height: 48px; }
+    .coming {
+      background: linear-gradient(90deg, #a83de9, #e34ab7);
+      border: 0;
+      border-radius: 25px;
+      padding: 12px 20px;
+      color: white;
+      font-weight: bold;
+      font-size: 15px;
+      opacity: .8;
+    }
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #cbb8e8;
+      background: #09051b66;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🐳 VELRYBÍ SUPERSTAR 🐳</h1>
+    <p>Velká soutěž těch nejroztomilejších velrybek!</p>
+  </header>
+
+  <section class="intro">
+    <div class="notice">💜 Hlasování brzy otevřeme!</div>
+    <p>Seznam se se všemi soutěžícími a připrav se vybrat svou favoritku či favorita.</p>
+  </section>
+
+  <main class="candidates">
+    <article class="card">
+      <div class="whale">🐳</div>
+      <h2>Prdík</h2>
+      <p>Malá tyrkysová velrybka s velkým srdcem a nezaměnitelným vzhledem.</p>
+      <button class="coming" disabled>Hlasování brzy</button>
+    </article>
+
+    <article class="card">
+      <div class="whale">🐳</div>
+      <h2>Borůvek</h2>
+      <p>Roztomilá růžovo-modrá velrybka, která si získá každé srdce.</p>
+      <button class="coming" disabled>Hlasování brzy</button>
+    </article>
+
+    <article class="card">
+      <div class="whale">🐳</div>
+      <h2>Pomerančík</h2>
+      <p>Oranžová a žlutá hvězda s veselým bříškem a pořádnou dávkou šarmu.</p>
+      <button class="coming" disabled>Hlasování brzy</button>
+    </article>
+
+    <article class="card">
+      <div class="whale">🐳</div>
+      <h2>Velrybka č. 4</h2>
+      <p>Jméno a medailonek doplníme společně.</p>
+      <button class="coming" disabled>Hlasování brzy</button>
+    </article>
+
+    <article class="card">
+      <div class="whale">🐳</div>
+      <h2>Velrybek JR.</h2>
+      <p>Světle modrý fešák, který je připraven zazářit na soutěžním pódiu.</p>
+      <button class="coming" disabled>Hlasování brzy</button>
+    </article>
+
+    <article class="card">
+      <div class="whale">🐳</div>
+      <h2>Bublinka</h2>
+      <p>Růžovo-fialová kráska, která přináší do soutěže pořádnou dávku barev.</p>
+      <button class="coming" disabled>Hlasování brzy</button>
+    </article>
+
+    <article class="card">
+      <div class="whale">🐳</div>
+      <h2>Ploutvička</h2>
+      <p>Jemná světle fialová velrybka s kouzlem, kterému se těžko odolává.</p>
+      <button class="coming" disabled>Hlasování brzy</button>
+    </article>
+  </main>
+
+  <footer>
+    💜 Velrybí superstar · Kdo získá korunu?
+  </footer>
+</body>
+</html>
