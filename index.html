@@ -151,40 +151,78 @@
     💜 Velrybí superstar · Kdo získá korunu?
   </footer>
 <script>
-const SUPABASE_URL = "https://ozxveqqjycnqczgxaiev.supabase.co";
-const SUPABASE_KEY = "sb_publishable_ayZVvJUAG-tw3iCShJnOAw_7n9AV--K";
+(async function () {
+  const URL = "https://ozxveqqjycnqczgxaiev.supabase.co";
+  const KEY = "SEM_VLOŽ SVŮJ STÁVAJÍCÍ VEŘEJNÝ KLÍČ";
 
-let deviceId = localStorage.getItem("velrybi_device");
+  let deviceId = localStorage.getItem("velrybi_device");
+  if (!deviceId) {
+    deviceId = crypto.randomUUID();
+    localStorage.setItem("velrybi_device", deviceId);
+  }
 
-if (!deviceId) {
-  deviceId = crypto.randomUUID();
-  localStorage.setItem("velrybi_device", deviceId);
-}
+  const buttons = document.querySelectorAll(".coming");
 
-document.querySelectorAll(".coming").forEach(button => {
-  button.disabled = false;
-  button.textContent = "Hlasovat";
-  button.onclick = async () => {
-    const contestant = button.parentElement.querySelector("h2").textContent;
-    button.disabled = true;
-    button.textContent = "Odesílám...";
+  async function votingOpen() {
+    const r = await fetch(
+      URL + "/rest/v1/voting_settings?id=eq.true&select=voting_open",
+      { headers: { apikey: KEY, Authorization: "Bearer " + KEY } }
+    );
+    if (!r.ok) throw new Error();
+    const data = await r.json();
+    return data.length > 0 && data[0].voting_open === true;
+  }
+
+  async function refresh() {
     try {
-      const response = await fetch(SUPABASE_URL + "/functions/v1/hlasovani", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_KEY
-        },
-        body: JSON.stringify({ contestant, deviceId })
+      const open = await votingOpen();
+      buttons.forEach(b => {
+        b.disabled = !open;
+        b.textContent = open ? "Hlasovat" : "Hlasování je zastavené";
       });
-      const result = await response.json();
-      button.textContent = result.success ? "Děkujeme za hlas! 💜" : result.error;
     } catch {
-      button.textContent = "Chyba, zkus to znovu";
-      button.disabled = false;
+      buttons.forEach(b => {
+        b.disabled = true;
+        b.textContent = "Stav hlasování nelze načíst";
+      });
     }
-  };
-});
+  }
+
+  buttons.forEach(b => {
+    b.disabled = true;
+    b.textContent = "Načítám...";
+
+    b.onclick = async () => {
+      b.disabled = true;
+      try {
+        if (!(await votingOpen())) {
+          b.textContent = "Hlasování je zastavené";
+          return;
+        }
+
+        const contestant = b.parentElement.querySelector("h2").textContent;
+        const r = await fetch(URL + "/functions/v1/hlasovani", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: KEY
+          },
+          body: JSON.stringify({ contestant, deviceId })
+        });
+
+        const result = await r.json();
+        b.textContent = result.success
+          ? "Děkujeme za hlas! 💜"
+          : result.error || "Hlas se nepodařilo uložit";
+      } catch {
+        b.textContent = "Chyba, zkus to znovu";
+        b.disabled = false;
+      }
+    };
+  });
+
+  await refresh();
+})();
 </script>
 <script>
 const whalePhotos = [
