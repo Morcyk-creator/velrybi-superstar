@@ -8,29 +8,17 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{
- font-family:Arial,sans-serif;
- background:linear-gradient(135deg,#381078,#bd3d9b,#367bd5);
- color:white;min-height:100vh;margin:0;padding:20px;
-}
-main{
- max-width:520px;margin:35px auto;
- background:#ffffff20;padding:25px;border-radius:22px;
-}
+body{font-family:Arial,sans-serif;background:linear-gradient(135deg,#381078,#bd3d9b,#367bd5);color:white;min-height:100vh;margin:0;padding:20px}
+main{max-width:520px;margin:35px auto;background:#ffffff20;padding:25px;border-radius:22px}
 h1,h2{text-align:center}
-input,button{
- width:100%;padding:14px;margin:8px 0;
- border:0;border-radius:10px;font-size:16px;
-}
-button{
- background:#ffcaed;color:#48116e;
- font-weight:bold;cursor:pointer;
-}
+input,button{width:100%;padding:14px;margin:8px 0;border:0;border-radius:10px;font-size:16px}
+button{background:#ffcaed;color:#48116e;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}
 #panel{display:none}
 #message{text-align:center;overflow-wrap:anywhere}
 .status{text-align:center;font-size:20px;margin:20px 0}
 li{padding:8px}
+.danger{background:#ffb5b5;color:#761b35}
 </style>
 </head>
 <body>
@@ -40,10 +28,8 @@ li{padding:8px}
 
 <section id="login">
 <p>Přihlášení administrátora</p>
-<input id="email" type="email"
- placeholder="E-mail" autocomplete="username">
-<input id="password" type="password"
- placeholder="Heslo" autocomplete="current-password">
+<input id="email" type="email" placeholder="E-mail" autocomplete="username">
+<input id="password" type="password" placeholder="Heslo" autocomplete="current-password">
 <button id="loginButton" type="button">PŘIHLÁSIT</button>
 </section>
 
@@ -54,6 +40,7 @@ li{padding:8px}
 <h2>Výsledky hlasování</h2>
 <ul id="results"></ul>
 <button id="refreshButton" type="button">OBNOVIT VÝSLEDKY</button>
+<button id="resetButton" class="danger" type="button">VYNULOVAT HLASY</button>
 <button id="logoutButton" type="button">ODHLÁSIT SE</button>
 </section>
 
@@ -64,170 +51,192 @@ li{padding:8px}
 (function(){
 "use strict";
 
-const SUPABASE_URL =
- "https://ozxveqqjycnqczgxaiev.supabase.co";
+const SUPABASE_URL="https://ozxveqqjycnqczgxaiev.supabase.co";
+const SUPABASE_KEY="sb_publishable_ayZVvJUAG-tw3iCShJnOAw_7n9AV--K";
 
-const SUPABASE_KEY =
- "sb_publishable_ayZVvJUAG-tw3iCShJnOAw_7n9AV--K";
-const message = document.getElementById("message");
-const loginSection = document.getElementById("login");
-const panel = document.getElementById("panel");
-const loginButton = document.getElementById("loginButton");
-const statusBox = document.getElementById("status");
-const resultsBox = document.getElementById("results");
+const message=document.getElementById("message");
+const loginSection=document.getElementById("login");
+const panel=document.getElementById("panel");
+const loginButton=document.getElementById("loginButton");
+const statusBox=document.getElementById("status");
+const resultsBox=document.getElementById("results");
 
-const contestants = [
- "Prdík",
- "Borůvek",
- "Pomerančík",
- "Ohniváček",
- "Velrybek JR.",
- "Bublinka",
- "Ploutvička"
+const contestants=[
+"Prdík",
+"Borůvek",
+"Pomerančík",
+"Ohniváček",
+"Velrybek JR.",
+"Bublinka",
+"Ploutvička"
 ];
 
-if (!window.supabase) {
- message.textContent = "Nepodařilo se načíst přihlašovací knihovnu. Obnov stránku.";
+if(!window.supabase){
+ message.textContent="Nepodařilo se načíst přihlašovací knihovnu.";
  return;
 }
 
-if (SUPABASE_KEY.includes("SEM_VLOŽ")) {
- message.textContent = "Chybí veřejný klíč Supabase.";
- return;
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+function showMessage(text){
+ message.textContent=text;
 }
 
-const db = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
+async function loadPanel(){
+ showMessage("Načítám administraci...");
 
-function showMessage(text) {
- message.textContent = text;
-}
+ const {data:settings,error:settingsError}=await db
+ .from("voting_settings")
+ .select("voting_open")
+ .eq("id",true)
+ .single();
 
-async function loadPanel() {
- showMessage("Ověřuji administrátorská oprávnění...");
-
- const {data: settings, error: settingsError} =
-  await db.from("voting_settings")
-   .select("voting_open")
-   .eq("id", true)
-   .single();
-
- if (settingsError) {
-  showMessage("Chyba nastavení: " + settingsError.message);
+ if(settingsError){
+  showMessage("Chyba nastavení: "+settingsError.message);
   return;
  }
 
- const {data: votes, error: votesError} =
-  await db.from("votes").select("contestant");
+ const {data:votes,error:votesError}=await db
+ .from("votes")
+ .select("contestant");
 
- if (votesError) {
-  showMessage("Účet nemá přístup k administraci: " + votesError.message);
+ if(votesError){
+  showMessage("Chyba výsledků: "+votesError.message);
   return;
  }
 
- loginSection.style.display = "none";
- panel.style.display = "block";
+ loginSection.style.display="none";
+ panel.style.display="block";
 
- statusBox.textContent = settings.voting_open
-  ? "🟢 HLASOVÁNÍ JE SPUŠTĚNÉ"
-  : "🔴 HLASOVÁNÍ JE ZASTAVENÉ";
+ statusBox.textContent=settings.voting_open
+  ?"🟢 HLASOVÁNÍ JE SPUŠTĚNÉ"
+  :"🔴 HLASOVÁNÍ JE ZASTAVENÉ";
 
  resultsBox.replaceChildren();
 
- contestants.forEach(name => {
-  const count = votes.filter(v => v.contestant === name).length;
-  const item = document.createElement("li");
-  item.textContent = name + ": " + count + " hlasů";
+ contestants.forEach(name=>{
+  const count=votes.filter(v=>v.contestant===name).length;
+  const item=document.createElement("li");
+  item.textContent=name+": "+count+" hlasů";
   resultsBox.appendChild(item);
  });
 
  showMessage("");
 }
 
-async function login() {
- loginButton.disabled = true;
+async function login(){
+ loginButton.disabled=true;
  showMessage("Přihlašuji...");
 
- try {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+ try{
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
 
-  if (!email || !password) {
+  if(!email||!password){
    showMessage("Vyplň e-mail a heslo.");
    return;
   }
 
-  const {error} = await db.auth.signInWithPassword({
-   email: email,
-   password: password
-  });
+  const {error}=await db.auth.signInWithPassword({email,password});
 
-  if (error) {
-   showMessage("Chyba přihlášení: " + error.message);
+  if(error){
+   showMessage("Chyba přihlášení: "+error.message);
    return;
   }
 
   await loadPanel();
-
- } catch (error) {
-  showMessage("Chyba: " + error.message);
- } finally {
-  loginButton.disabled = false;
+ }catch(error){
+  showMessage("Chyba: "+error.message);
+ }finally{
+  loginButton.disabled=false;
  }
 }
 
-async function setVoting(open) {
+async function setVoting(open){
  showMessage("Ukládám změnu...");
 
- const {error} = await db.from("voting_settings")
-  .update({voting_open: open})
-  .eq("id", true);
+ const {error}=await db.from("voting_settings")
+  .update({voting_open:open})
+  .eq("id",true);
 
- if (error) {
-  showMessage("Změnu se nepodařilo uložit: " + error.message);
+ if(error){
+  showMessage("Změnu se nepodařilo uložit: "+error.message);
   return;
  }
 
- showMessage("Nastavení bylo uloženo.");
  await loadPanel();
+ showMessage(open
+  ?"Hlasování bylo spuštěno."
+  :"Hlasování bylo zastaveno.");
 }
 
-async function logout() {
+async function resetVotes(){
+ if(!confirm("Opravdu chceš smazat VŠECHNY hlasy? Tuto akci nelze vrátit.")){
+  return;
+ }
+
+ const button=document.getElementById("resetButton");
+ button.disabled=true;
+ showMessage("Mažu všechny hlasy...");
+
+ try{
+  const {error}=await db.rpc("reset_votes");
+
+  if(error){
+   showMessage("Hlasy se nepodařilo vynulovat: "+error.message);
+   return;
+  }
+
+  await loadPanel();
+  showMessage("Všechny hlasy byly vynulovány. Nové kolo může začít! 💜");
+
+ }catch(error){
+  showMessage("Chyba: "+error.message);
+ }finally{
+  button.disabled=false;
+ }
+}
+
+async function logout(){
  await db.auth.signOut();
  location.reload();
 }
 
-loginButton.addEventListener("click", login);
+loginButton.addEventListener("click",login);
 
 document.getElementById("password")
- .addEventListener("keydown", event => {
-  if (event.key === "Enter") login();
+ .addEventListener("keydown",event=>{
+  if(event.key==="Enter")login();
  });
 
 document.getElementById("startButton")
- .addEventListener("click", () => setVoting(true));
+ .addEventListener("click",()=>setVoting(true));
 
 document.getElementById("stopButton")
- .addEventListener("click", () => setVoting(false));
+ .addEventListener("click",()=>setVoting(false));
 
 document.getElementById("refreshButton")
- .addEventListener("click", loadPanel);
+ .addEventListener("click",loadPanel);
+
+document.getElementById("resetButton")
+ .addEventListener("click",resetVotes);
 
 document.getElementById("logoutButton")
- .addEventListener("click", logout);
+ .addEventListener("click",logout);
 
-(async function init() {
- try {
-  const {data, error} = await db.auth.getSession();
-  if (error) {
-   showMessage("Chyba relace: " + error.message);
+(async function init(){
+ try{
+  const {data,error}=await db.auth.getSession();
+
+  if(error){
+   showMessage("Chyba relace: "+error.message);
    return;
   }
-  if (data.session) await loadPanel();
- } catch (error) {
-  showMessage("Chyba načítání: " + error.message);
+
+  if(data.session)await loadPanel();
+
+ }catch(error){
+  showMessage("Chyba načítání: "+error.message);
  }
 })();
 
