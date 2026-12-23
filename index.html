@@ -150,5 +150,42 @@
   <footer>
     💜 Velrybí superstar · Kdo získá korunu?
   </footer>
-</body>
+<script>
+const SUPABASE_URL = "https://ozxveqqjycnqczgxaiev.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ayZVvJUAG-tw3iCShJnOAw_7n9AV--K";
+
+let deviceId = localStorage.getItem("velrybi_device");
+
+if (!deviceId) {
+  deviceId = crypto.randomUUID();
+  localStorage.setItem("velrybi_device", deviceId);
+}
+
+document.querySelectorAll(".coming").forEach(button => {
+  button.disabled = false;
+  button.textContent = "Hlasovat";
+  button.onclick = async () => {
+    const contestant = button.parentElement.querySelector("h2").textContent;
+    button.disabled = true;
+    button.textContent = "Odesílám...";
+    try {
+      const response = await fetch(SUPABASE_URL + "/functions/v1/hlasovani", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY
+        },
+        body: JSON.stringify({ contestant, deviceId })
+      });
+      const result = await response.json();
+      button.textContent = result.success ? "Děkujeme za hlas! 💜" : result.error;
+    } catch {
+      button.textContent = "Chyba, zkus to znovu";
+      button.disabled = false;
+    }
+  };
+});
+</script></body>
+  
 </html>
+
