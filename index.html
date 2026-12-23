@@ -185,7 +185,33 @@ document.querySelectorAll(".coming").forEach(button => {
     }
   };
 });
-</script></body>
+</script>
+<script>
+const whalePhotos = [
+  "Háčkovaná modro-růžová mořská příšerka.png",
+  "Háčkovaná modrotyrkysová plyšová velrybka.png",
+  "Háčkovaná plyšová velrybka v pastelových barvách.png",
+  "Háčkovaná růžovo-oranžová mořská příšerka.png",
+  "Pastelová háčkovaná velrybka v duhových odstínech.png",
+  "Roztomilá oranžová háčkovaná velrybka.png",
+  "velrybka_pruhledne_pozadi.png"
+];
+
+document.querySelectorAll(".whale").forEach((box, index) => {
+  if (!whalePhotos[index]) return;
+
+  const img = document.createElement("img");
+  img.src = "fotky/" + whalePhotos[index];
+  img.alt = "Fotka soutěžící velrybky";
+  img.style.width = "100%";
+  img.style.height = "100%";
+  img.style.objectFit = "contain";
+
+  box.textContent = "";
+  box.appendChild(img);
+});
+</script>
+</body>
   
 </html>
 
