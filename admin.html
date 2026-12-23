@@ -57,7 +57,12 @@ async function showPanel(){
  loginBox();
  const {data,error}=await db.from("voting_settings")
   .select("voting_open").eq("id",true).single();
- if(error){message.textContent="Nelze načíst nastavení.";return;}
+ if(error){
+ document.getElementById("message").textContent =
+ "Chyba přihlášení: " + error.message;
+ return;
+}
+document.getElementById("message").textContent = "Přihlášení proběhlo.";
  status.textContent=data.voting_open?"🟢 HLASOVÁNÍ JE SPUŠTĚNÉ":"🔴 HLASOVÁNÍ JE ZASTAVENÉ";
  const {data:votes,error:e}=await db.from("votes").select("contestant");
  if(e){message.textContent="Nelze načíst výsledky.";return;}
