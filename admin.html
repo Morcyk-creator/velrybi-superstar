@@ -68,8 +68,7 @@ const SUPABASE_URL =
  "https://ozxveqqjycnqczgxaiev.supabase.co";
 
 const SUPABASE_KEY =
- "SEM_VLOŽ_SVŮJ_PŮVODNÍ_PUBLISHABLE_KEY";
-
+ "sb_publishable_ayZVvJUAG-tw3iCShJnOAw_7n9AV--K";
 const message = document.getElementById("message");
 const loginSection = document.getElementById("login");
 const panel = document.getElementById("panel");
@@ -93,7 +92,7 @@ if (!window.supabase) {
 }
 
 if (SUPABASE_KEY.includes("SEM_VLOŽ")) {
- message.textContent = "sb_publishable_ayZVvJUAG-tw3iCShJnOAw_7n9AV--K";
+ message.textContent = "Chybí veřejný klíč Supabase.";
  return;
 }
 
