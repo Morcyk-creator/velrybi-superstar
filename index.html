@@ -204,8 +204,10 @@ document.querySelectorAll(".whale").forEach((box, index) => {
   img.src = "fotky/" + whalePhotos[index];
   img.alt = "Fotka soutěžící velrybky";
   img.style.width = "100%";
-  img.style.height = "100%";
-  img.style.objectFit = "contain";
+img.style.height = "100%";
+img.style.objectFit = "contain";
+img.style.maxWidth = "100%";
+img.style.maxHeight = "115px";
 
   box.textContent = "";
   box.appendChild(img);
