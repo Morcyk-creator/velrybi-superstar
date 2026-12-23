@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administrace – Velrybí superstar</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial,sans-serif;background:linear-gradient(135deg,#381078,#bd3d9b,#367bd5);color:white;min-height:100vh;margin:0;padding:25px;box-sizing:border-box}
+main{max-width:520px;margin:35px auto;background:#ffffff20;padding:25px;border-radius:22px}
+h1{text-align:center}
+input,button{box-sizing:border-box;width:100%;padding:14px;margin:8px 0;border:0;border-radius:10px;font-size:16px}
+button{background:#ffcaed;color:#48116e;font-weight:bold;cursor:pointer}
+.status{text-align:center;font-size:20px;margin:20px}
+#panel{display:none}
+li{padding:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>🐳 Velrybí superstar</h1>
+<h2>Administrace – Morčýk</h2>
+
+<div id="login">
+<p>Přihlášení administrátora</p>
+<input id="email" type="email" placeholder="Přihlašovací e-mail">
+<input id="password" type="password" placeholder="Heslo">
+<button onclick="login()">PŘIHLÁSIT</button>
+</div>
+
+<div id="panel">
+<div class="status" id="status">Načítám...</div>
+<button onclick="setVoting(true)">SPUSTIT HLASOVÁNÍ</button>
+<button onclick="setVoting(false)">ZASTAVIT HLASOVÁNÍ</button>
+<h2>Výsledky hlasování</h2>
+<ul id="results"></ul>
+<button onclick="logout()">ODHLÁSIT SE</button>
+</div>
+<p id="message"></p>
+</main>
+
+<script>
+const URL="https://ozxveqqjycnqczgxaiev.supabase.co";
+const KEY="sb_publishable_ayZVvJUAG-tw3iCShJnOAw_7n9AV--K";
+const db=supabase.createClient(URL,KEY);
+
+async function login(){
+ const {error}=await db.auth.signInWithPassword({
+  email:document.getElementById("email").value,
+  password:document.getElementById("password").value
+ });
+ if(error){message.textContent="Přihlášení se nepodařilo.";return;}
+ await showPanel();
+}
+
+async function showPanel(){
+ loginBox();
+ const {data,error}=await db.from("voting_settings")
+  .select("voting_open").eq("id",true).single();
+ if(error){message.textContent="Nelze načíst nastavení.";return;}
+ status.textContent=data.voting_open?"🟢 HLASOVÁNÍ JE SPUŠTĚNÉ":"🔴 HLASOVÁNÍ JE ZASTAVENÉ";
+ const {data:votes,error:e}=await db.from("votes").select("contestant");
+ if(e){message.textContent="Nelze načíst výsledky.";return;}
+ const names=["Prdík","Borůvek","Pomerančík","Ohniváček","Velrybek JR.","Bublinka","Ploutvička"];
+ results.innerHTML="";
+ names.forEach(name=>{
+  const count=votes.filter(v=>v.contestant===name).length;
+  const li=document.createElement("li");
+  li.textContent=name+": "+count+" hlasů";
+  results.appendChild(li);
+ });
+}
+
+function loginBox(){
+ document.getElementById("login").style.display="none";
+ document.getElementById("panel").style.display="block";
+}
+
+async function setVoting(open){
+ const {error}=await db.from("voting_settings")
+  .update({voting_open:open}).eq("id",true);
+ if(error){message.textContent="Změnu se nepodařilo uložit.";return;}
+ await showPanel();
+}
+
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
+
+const {data:{session}}=await db.auth.getSession();
+if(session) await showPanel();
+</script>
+</body>
+</html>
