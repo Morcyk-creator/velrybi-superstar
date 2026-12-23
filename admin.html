@@ -109,7 +109,10 @@ async function logout(){
  location.reload();
 }
 
-const {data:{session}}=await db.auth.getSession();
+(async function initAdmin(){
+ const {data:{session}} = await db.auth.getSession();
+ if(session) await showPanel();
+})();
 if(session) await showPanel();
 </script>
 </body>
