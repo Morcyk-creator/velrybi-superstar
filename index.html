@@ -92,7 +92,7 @@
   </header>
 
   <section class="intro">
-    <div class="notice">💜 Hlasování brzy otevřeme!</div>
+    <div class="notice" id="votingNotice">💜 Hlasování brzy otevřeme!</div>
     <p>Seznam se se všemi soutěžícími a připrav se vybrat svou favoritku či favorita.</p>
   </section>
 
@@ -176,7 +176,13 @@
   async function refresh() {
     try {
       const open = await votingOpen();
-      buttons.forEach(b => {
+      const notice = document.getElementById("votingNotice");
+if (notice) {
+  notice.textContent = open
+    ? "💜 HLASOVÁNÍ JE OTEVŘENÉ! HLASUJ!"
+    : "💜 Hlasování brzy otevřeme!";
+  notice.style.display = "block";
+}buttons.forEach(b => {
         b.disabled = !open;
         b.textContent = open ? "Hlasovat" : "Hlasování je zastavené";
       });
