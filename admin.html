@@ -25,7 +25,7 @@ li{padding:8px}
 <p>Přihlášení administrátora</p>
 <input id="email" type="email" placeholder="Přihlašovací e-mail">
 <input id="password" type="password" placeholder="Heslo">
-<button onclick="login()">PŘIHLÁSIT</button>
+<button type="button" onclick="login()">PŘIHLÁSIT</button>
 </div>
 
 <div id="panel">
@@ -45,12 +45,28 @@ const KEY="sb_publishable_ayZVvJUAG-tw3iCShJnOAw_7n9AV--K";
 const db=supabase.createClient(URL,KEY);
 
 async function login(){
- const {error}=await db.auth.signInWithPassword({
-  email:document.getElementById("email").value,
-  password:document.getElementById("password").value
- });
- if(error){message.textContent="Přihlášení se nepodařilo.";return;}
- await showPanel();
+ async function login(){
+ const msg = document.getElementById("message");
+ msg.textContent = "Přihlašuji...";
+ try {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  const {data,error} = await db.auth.signInWithPassword({
+   email: email,
+   password: password
+  });
+
+  if(error) {
+   msg.textContent = "Chyba: " + error.message;
+   return;
+  }
+
+  msg.textContent = "Přihlášení úspěšné!";
+  await showPanel();
+ } catch(e) {
+  msg.textContent = "Chyba aplikace: " + e.message;
+ }
 }
 
 async function showPanel(){
